@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal
+data/export/
+data/model/
+.streamlit/secrets.toml
+docs/GUIDE.md
+docs/dictionnaire_donnees.md
+docs/controles_qualite.md
+docs/regles_metier.md

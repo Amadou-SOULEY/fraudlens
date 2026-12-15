@@ -1,0 +1,63 @@
+name: Pipeline mensuel
+
+# Télécharge les sources réelles (Angoss, BAAC data.gouv.fr, SIRENE), exécute contrôles, détection et
+# analyse de réseau, puis publie la base DuckDB et l'export Excel dans la release « data-latest »,
+# que l'application Streamlit lit. Les fichiers bruts sont conservés d'un run à l'autre avec leur
+# empreinte SHA-256 (table manifeste_sources) : chaque résultat est rattaché à une version des données.
+on:
+  schedule:
+    - cron: "0 5 2 * *"   # le 2 de chaque mois à 05:00 UTC
+  workflow_dispatch:
+    inputs:
+      rafraichir_sources:
+        description: "Retélécharger toutes les sources (sinon, réutilise les fichiers de la release)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FRAUDLENS_DB: data/fraudlens.duckdb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[docs]" tabulate
+
+      - name: Récupération des sources de la release précédente
+        if: ${{ !inputs.rafraichir_sources }}
+        run: |
+          mkdir -p data/raw
+          gh release download data-latest -p "sources_brutes.zip" -D data || echo "Première exécution"
+          [ -f data/sources_brutes.zip ] && unzip -o -q data/sources_brutes.zip -d data/raw || true
+
+      - name: Exécution du pipeline
+        run: fraudlens run
+
+      - name: Note métier (PDF)
+        run: python scripts/note_metier.py
+
+      - name: Résumé du run
+        if: always()
+        run: fraudlens resume >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Publication
+        run: |
+          (cd data/raw && zip -q -r ../sources_brutes.zip .)
+          gh release view data-latest >/dev/null 2>&1 || \
+            gh release create data-latest --title "Données FraudLens (dernier run)" \
+              --notes "Base DuckDB, export Excel, note métier et sources brutes, mis à jour par le pipeline."
+          gh release upload data-latest data/fraudlens.duckdb data/export/fraudlens_alertes.xlsx \
+            docs/note_metier.pdf data/sources_brutes.zip --clobber

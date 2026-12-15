@@ -1,0 +1,2 @@
+# Dépendances du tableau de bord (Streamlit Community Cloud lit ce fichier)
+-e .[app]

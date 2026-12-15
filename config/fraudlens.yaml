@@ -1,0 +1,52 @@
+# Paramétrage de FraudLens. Les chemins sont relatifs à la racine du dépôt.
+base: data/fraudlens.duckdb
+
+sources:
+  angoss:
+    # Vehicle Insurance Claim Fraud (Angoss / Oracle), 15 420 sinistres auto réels, États-Unis 1994-1996.
+    fichier: data/raw/fraud_oracle.csv
+    urls:
+      - https://huggingface.co/spaces/dperales/Fraud_Detection_Pycaret/resolve/main/fraud_oracle.csv
+    nb_lignes_attendu: 15420
+  baac:
+    # Bases annuelles des accidents corporels de la circulation routière (ONISR), data.gouv.fr
+    dataset_id: 53698f4ca3a729239d2036df
+    api: https://www.data.gouv.fr/api/1/datasets/
+    annees: [2023, 2024]
+    dossier: data/raw/baac
+  sirene:
+    # Garages (NAF 45.20A, entretien et réparation de véhicules automobiles légers), API Recherche d'entreprises
+    api: https://recherche-entreprises.api.gouv.fr/search
+    naf: "45.20A"
+    departements: ["13", "93", "69", "59"]
+    pause_secondes: 0.2
+    pages_max: 400
+    fichier: data/raw/sirene_garages_45_20A.jsonl
+
+modele:
+  annees_apprentissage: [1994, 1995]
+  annee_test: 1996
+  graine: 42
+
+alertes:
+  # Part des dossiers que l'équipe peut instruire (capacité d'investigation)
+  capacite_investigation: 0.05
+  # Part des dossiers en priorité 1 (instruction immédiate)
+  capacite_p1: 0.01
+  # Stratégie qui classe la file : auto (meilleure précision en validation croisée sur l'apprentissage),
+  # ou l'une de : "Règles métier seules", "Régression logistique", "Gradient boosting (LightGBM)",
+  # "Combiné : boosting + règles"
+  strategie: auto
+
+hypotheses_financieres:
+  # HYPOTHÈSES à remplacer par les montants réels : la base Angoss ne contient pas de montants.
+  cout_moyen_dossier_fraude_eur: 3500
+  cout_instruction_dossier_eur: 150
+
+simulation:
+  # Portefeuille France simulé (réseaux, vraisemblance) : circonstances tirées d'accidents réels BAAC,
+  # attributs des garages tirés du référentiel SIRENE réel. Personnes, garages et experts sont fictifs.
+  n_sinistres: 6000
+  annee: 2024
+  graine: 2024
+  departements: ["13", "93", "69", "59"]
