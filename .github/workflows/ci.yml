@@ -20,7 +20,3 @@ jobs:
         run: ruff check .
       - name: Tests (pytest)
         run: pytest -q
-      - name: Documentation générée à jour
-        run: |
-          fraudlens docs
-          git diff --exit-code docs/ || (echo "::error::Lancez 'fraudlens docs' et committez docs/" && exit 1)

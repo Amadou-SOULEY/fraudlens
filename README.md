@@ -12,7 +12,7 @@ restituer le tout aux enquêteurs sous une forme qu'ils peuvent utiliser sans ê
 |---|---|
 | Rassembler, normaliser, consolider des sources | Pipeline Python et SQL (DuckDB) : sinistres labellisés Angoss, accidents BAAC 2023-2024 (ONISR), garages SIRENE |
 | Profiler, contrôler, automatiser | Profilage automatique de chaque colonne, 26 contrôles qualité (unicité, validité, complétude, cohérence, intégrité référentielle), rejets motivés, journal des traitements, empreinte SHA-256 des sources |
-| Produire des jeux fiables pour les analystes | Table `sinistres_analyste` construite en SQL, [dictionnaire des données](docs/dictionnaire_donnees.md) généré et vérifié par les tests |
+| Produire des jeux fiables pour les analystes | Table `sinistres_analyste` construite en SQL, dictionnaire des données généré depuis le code et vérifié par les tests |
 | Analyses exploratoires et statistiques | Taux de fraude par modalité avec intervalle de Wilson, lift, khi-deux, V de Cramér, valeur d'information, diagramme en entonnoir des gestionnaires |
 | Scores et dispositifs d'alerte | 17 règles métier lisibles, régression logistique et gradient boosting (LightGBM), validation hors temps, explication de chaque score (SHAP), file d'alertes calibrée sur la capacité d'instruction |
 | Schémas récurrents, fraude organisée | Analyse de réseau (NetworkX) : identités partagées, témoins récurrents, concentration expert-garage, garages radiés ; contrôle de vraisemblance des circonstances par les accidents réels |
@@ -89,7 +89,10 @@ fraudlens docs                           # régénère dictionnaire et catalogue
 
 ## Documentation
 
-- [Méthode et sources](docs/methode.md).
+- [Méthode et sources](docs/methode.md) : ce qui est réel, simulé ou hypothétique, chaîne de traitement, limites.
+- `fraudlens docs` génère en local le dictionnaire des données (48 tables et vues, chaque colonne décrite),
+  le catalogue des contrôles qualité et celui des règles métier, à partir du code.
+- Le dictionnaire est aussi consultable dans l'application (page « Dictionnaire des données »).
 
 ## Licence et sources
 

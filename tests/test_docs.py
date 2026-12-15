@@ -1,11 +1,22 @@
+import pytest
+
 from fraudlens import docs
 from fraudlens.config import ROOT
 
+DOCS_GENERES = {"controles_qualite.md": docs.catalogue_controles, "regles_metier.md": docs.catalogue_regles,
+                "dictionnaire_donnees.md": docs.dictionnaire}
 
-def test_docs_a_jour():
-    assert (ROOT / "docs" / "controles_qualite.md").read_text(encoding="utf-8") == docs.catalogue_controles()
-    assert (ROOT / "docs" / "regles_metier.md").read_text(encoding="utf-8") == docs.catalogue_regles()
-    assert (ROOT / "docs" / "dictionnaire_donnees.md").read_text(encoding="utf-8") == docs.dictionnaire()
+
+@pytest.mark.parametrize("fichier", DOCS_GENERES)
+def test_docs_a_jour(fichier):
+    """Si la documentation générée est présente dans le dépôt, elle doit être à jour. Elle peut être absente
+    (documentation gardée hors du dépôt public) : le test est alors ignoré, la génération reste testée."""
+    chemin = ROOT / "docs" / fichier
+    contenu = DOCS_GENERES[fichier]()
+    assert contenu.strip()
+    if not chemin.exists():
+        pytest.skip(f"docs/{fichier} absent du dépôt")
+    assert chemin.read_text(encoding="utf-8") == contenu
 
 
 def test_export_sans_label(base, tmp_path):
